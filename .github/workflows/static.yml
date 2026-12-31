@@ -1,13 +1,9 @@
-
-# Deploy static website to GitHub Pages
-
+# Deploy the compiled Flutter website to GitHub Pages
 name: Deploy static content to Pages
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,21 +20,23 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Upload website files
+      - name: Prepare compiled Flutter web app
+        run: |
+          test -s build/web/index.html
+          test -s build/web/main.dart.js
+          test -s build/web/flutter_bootstrap.js
+          sed -i 's|<base href="[^"]*">|<base href="/Todo01/">|' build/web/index.html
+          grep -F '<base href="/Todo01/">' build/web/index.html
+      - name: Upload compiled website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-
+          path: build/web
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
